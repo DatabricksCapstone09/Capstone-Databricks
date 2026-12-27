@@ -4,28 +4,35 @@ version = "0.0.1"
 authors = [{ name = "Maven Market Data Engineering Team" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    # Any dependencies for jobs and pipelines in this project can be added here
-    # See also https://docs.databricks.com/dev-tools/bundles/library-dependencies
-    #
-    # LIMITATION: for pipelines, dependencies are cached during development;
-    # add dependencies to the 'environment' section of your pipeline.yml file instead
+    "pymongo>=4.6",
 ]
 
 [dependency-groups]
 dev = [
     "pytest",
-    "ruff",
-    "databricks-dlt",
-    "databricks-connect>=16.4,<16.5",
-    "ipykernel",
+    "flake8",
+    "pyspark>=4.0",
+    "databricks-sdk",
+    "pandas<3",
+    "pyyaml",
+    "python-dotenv",
 ]
 
 [project.scripts]
-main = "maven_market.main:main"
+setup = "maven_market.jobs.setup:main"
+load_mongo = "maven_market.jobs.load_mongo:main"
+collect_metrics = "maven_market.jobs.collect_metrics:main"
+apply_tags = "maven_market.jobs.apply_tags:main"
+publish_views = "maven_market.jobs.publish_views:main"
+apply_governance = "maven_market.jobs.apply_governance:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-[tool.ruff]
-line-length = 120
+[tool.hatch.build.targets.wheel]
+packages = ["src/maven_market"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests", "local_scripts"]
+testpaths = ["tests"]
