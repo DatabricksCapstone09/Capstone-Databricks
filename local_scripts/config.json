@@ -1,0 +1,84 @@
+{
+  "data_dir": "Data/SPTStore Data Files",
+  "inventory": {
+    "products_file": "MavenMarket_Products.csv",
+    "stores_file": "MavenMarket_Stores.csv",
+    "transaction_files": [
+      "Transactions/MavenMarket_Transactions_1997.csv",
+      "Transactions/MavenMarket_Transactions_1998.csv"
+    ],
+    "output_file": "inventory.csv",
+    "velocity_year": 1998,
+    "min_reorder_point": 5,
+    "cover_days": 30,
+    "max_stock_multiplier": 4,
+    "low_stock_share": 0.05,
+    "seed": 42,
+    "returns_file": "MavenMarket_Returns_1997-1998.csv"
+  },
+  "mongo": {
+    "database": "maven_market",
+    "batch_size": 1000,
+    "collections": {
+      "customers": {
+        "file": "MavenMarket_Customers.csv",
+        "key": "customer_id",
+        "int_fields": [
+          "customer_id",
+          "total_children",
+          "num_children_at_home"
+        ],
+        "float_fields": []
+      },
+      "products": {
+        "file": "MavenMarket_Products.csv",
+        "key": "product_id",
+        "int_fields": [
+          "product_id",
+          "recyclable",
+          "low_fat"
+        ],
+        "float_fields": [
+          "product_retail_price",
+          "product_cost",
+          "product_weight"
+        ]
+      }
+    }
+  },
+  "kafka": {
+    "inventory_file": "inventory.csv",
+    "customers_file": "MavenMarket_Customers.csv",
+    "topics": {
+      "orders": "orders",
+      "inventory": "inventory"
+    },
+    "orders_per_second": 2,
+    "bad_record_share": 0.02,
+    "restock_after_orders": 20,
+    "send_opening_stock": true
+  },
+  "store_targets": {
+    "output_file": "store_targets.csv",
+    "last_year_file": "Transactions/MavenMarket_Transactions_1997.csv",
+    "target_year": 1998,
+    "round_to": 10,
+    "growth_goal_percent": {
+      "Supermarket": 8,
+      "Deluxe Supermarket": 5,
+      "Gourmet Supermarket": 10,
+      "Mid-Size Grocery": 4,
+      "Small Grocery": 5
+    }
+  },
+  "customer_changes": {
+    "count": 25,
+    "seed": 42,
+    "member_cards": [
+      "Normal",
+      "Bronze",
+      "Silver",
+      "Golden"
+    ]
+  }
+}
