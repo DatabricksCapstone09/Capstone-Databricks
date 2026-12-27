@@ -226,3 +226,11 @@ scratch/**
 !scratch/README.md
 **/explorations/**
 **/!explorations/README.md
+
+# Maven Market
+local_scripts/Data/
+local_scripts/inventory.csv
+local_scripts/store_targets.csv
+spark-warehouse/
+metastore_db/
+derby.log
