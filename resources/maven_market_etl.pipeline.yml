@@ -1,0 +1,36 @@
+# Medallion pipeline: Bronze (ADLS and Kafka), Silver, Gold
+
+resources:
+  pipelines:
+    maven_market_etl:
+      name: Maven Market - Medallion Pipeline
+      catalog: ${var.catalog}
+      schema: ${var.schema_prefix}bronze # default only; the code always uses full table names
+      serverless: true
+      continuous: false # each run reads the new data and stops
+      root_path: ../src/maven_market_etl
+
+      libraries:
+        - glob:
+            include: ../src/maven_market_etl/transformations/**
+
+      environment:
+        dependencies:
+          # Installs the shared maven_market package for the pipeline files.
+          - --editable ${workspace.file_path}
+
+      configuration:
+        maven.config_path: ${workspace.file_path}/config/pipeline_config.json
+        maven.catalog: ${var.catalog}
+        maven.schema_prefix: ${var.schema_prefix}
+        maven.storage_account: ${var.storage_account}
+        maven.secret_scope: ${var.secret_scope}
+
+      # The event log becomes a table, which feeds the Platform Health dashboard.
+      event_log:
+        catalog: ${var.catalog}
+        schema: ${var.schema_prefix}audit
+        name: pipeline_event_log
+
+      tags:
+        project: maven_market
