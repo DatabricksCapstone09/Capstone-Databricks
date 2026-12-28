@@ -1,0 +1,51 @@
+# Main job: setup -> MongoDB to Bronze -> pipeline. Later versions add tags, platinum views and dashboards.
+
+resources:
+  jobs:
+    maven_market_job:
+      name: Maven Market - Daily Load
+      max_concurrent_runs: 1
+
+      schedule: # paused in dev and test
+        quartz_cron_expression: "0 30 1 * * ?"
+        timezone_id: Asia/Kolkata
+
+      tags:
+        project: maven_market
+
+      tasks:
+        - task_key: setup
+          environment_key: default
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: setup
+            named_parameters: &parameters
+              project-path: ${workspace.file_path}
+              catalog: ${var.catalog}
+              schema-prefix: ${var.schema_prefix}
+              run-id: "{{job.run_id}}"
+
+        - task_key: load_mongo
+          depends_on:
+            - task_key: setup
+          environment_key: default
+          max_retries: 1
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: load_mongo
+            named_parameters:
+              <<: *parameters
+              secret-scope: ${var.secret_scope}
+
+        - task_key: run_pipeline
+          depends_on:
+            - task_key: load_mongo
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.maven_market_etl.id}
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              - ../dist/*.whl
