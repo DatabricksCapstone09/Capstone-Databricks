@@ -51,7 +51,7 @@ targets:
     variables:
       catalog: maven_market_test
     permissions:
-      - group_name: Data_Engineering
+      - group_name: MAVEN-Developers
         level: CAN_MANAGE
 
   prod:
@@ -63,5 +63,5 @@ targets:
     variables:
       catalog: maven_market_uc
     permissions:
-      - group_name: Data_Engineering
+      - group_name: MAVEN-Developers
         level: CAN_MANAGE
