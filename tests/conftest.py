@@ -26,3 +26,11 @@ def spark(tmp_path_factory):
     session.sparkContext.setLogLevel("ERROR")
     yield session
     session.stop()
+
+
+@pytest.fixture(scope="session")
+def lakehouse(spark, project, tmp_path_factory):
+    """Bronze, Silver and Gold built from fixtures/ by the real pipeline files."""
+    from sample_lakehouse import build_lakehouse
+
+    return build_lakehouse(spark, project, tmp_path_factory.mktemp("pipeline"))
