@@ -1,0 +1,659 @@
+{
+  "datasets": [
+    {
+      "name": "2702bf67",
+      "displayName": "order_totals",
+      "queryLines": [
+        "SELECT\n",
+        "  sum(orders) AS live_orders,\n",
+        "  round(avg(orders), 1) AS orders_per_minute,\n",
+        "  max_by(orders, minute) AS latest_minute_orders,\n",
+        "  max(minute) AS latest_minute\n",
+        "FROM orders_per_minute"
+      ]
+    },
+    {
+      "name": "578111e5",
+      "displayName": "orders_by_minute",
+      "queryLines": [
+        "SELECT minute, orders, revenue\n",
+        "FROM orders_per_minute\n",
+        "ORDER BY minute DESC\n",
+        "LIMIT 120"
+      ]
+    },
+    {
+      "name": "ec3b2a97",
+      "displayName": "stock_totals",
+      "queryLines": [
+        "SELECT\n",
+        "  MEASURE(low_stock_items) AS low_stock_items,\n",
+        "  MEASURE(out_of_stock_items) AS out_of_stock_items\n",
+        "FROM inventory_metrics"
+      ]
+    },
+    {
+      "name": "4885d143",
+      "displayName": "alerts",
+      "queryLines": [
+        "SELECT\n",
+        "  store_name, product_name, stock_status, stock_on_hand, reorder_point, reorder_quantity, last_event_time\n",
+        "FROM inventory_alerts\n",
+        "ORDER BY stock_on_hand, store_name\n",
+        "LIMIT 500"
+      ]
+    },
+    {
+      "name": "59aefc2d",
+      "displayName": "alerts_by_store",
+      "queryLines": [
+        "SELECT store_name, stock_status, count(*) AS items\n",
+        "FROM inventory_alerts\n",
+        "GROUP BY store_name, stock_status"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "d47829d8",
+      "displayName": "Real-Time Operations",
+      "layout": [
+        {
+          "widget": {
+            "name": "41001e53",
+            "textbox_spec": "# Real-Time Operations"
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "09125b0b",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "2702bf67",
+                  "fields": [
+                    {
+                      "name": "latest_minute_orders",
+                      "expression": "`latest_minute_orders`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "latest_minute_orders",
+                  "displayName": "Orders in the latest minute"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Orders in the latest minute"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ece37f7a",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "2702bf67",
+                  "fields": [
+                    {
+                      "name": "orders_per_minute",
+                      "expression": "`orders_per_minute`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "orders_per_minute",
+                  "displayName": "Average orders per minute"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average orders per minute"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 1,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "c723b7f8",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "2702bf67",
+                  "fields": [
+                    {
+                      "name": "live_orders",
+                      "expression": "`live_orders`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "live_orders",
+                  "displayName": "Live orders"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Live orders"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "c814b789",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ec3b2a97",
+                  "fields": [
+                    {
+                      "name": "low_stock_items",
+                      "expression": "`low_stock_items`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "low_stock_items",
+                  "displayName": "Low stock items"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Low stock items"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "c1e523c8",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ec3b2a97",
+                  "fields": [
+                    {
+                      "name": "out_of_stock_items",
+                      "expression": "`out_of_stock_items`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "out_of_stock_items",
+                  "displayName": "Out of stock items"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Out of stock items"
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 1,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "8c341e7e",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "578111e5",
+                  "fields": [
+                    {
+                      "name": "minute",
+                      "expression": "`minute`"
+                    },
+                    {
+                      "name": "orders",
+                      "expression": "`orders`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "minute",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Minute"
+                },
+                "y": {
+                  "fieldName": "orders",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Orders"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Orders per minute (Kafka)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "eec28fe6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "59aefc2d",
+                  "fields": [
+                    {
+                      "name": "store_name",
+                      "expression": "`store_name`"
+                    },
+                    {
+                      "name": "sum(items)",
+                      "expression": "SUM(`items`)"
+                    },
+                    {
+                      "name": "stock_status",
+                      "expression": "`stock_status`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(items)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Items"
+                },
+                "y": {
+                  "fieldName": "store_name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Store"
+                },
+                "color": {
+                  "fieldName": "stock_status",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Stock status"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Inventory alerts by store"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 2,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "31bcf978",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "4885d143",
+                  "fields": [
+                    {
+                      "name": "store_name",
+                      "expression": "`store_name`"
+                    },
+                    {
+                      "name": "product_name",
+                      "expression": "`product_name`"
+                    },
+                    {
+                      "name": "stock_status",
+                      "expression": "`stock_status`"
+                    },
+                    {
+                      "name": "stock_on_hand",
+                      "expression": "`stock_on_hand`"
+                    },
+                    {
+                      "name": "reorder_point",
+                      "expression": "`reorder_point`"
+                    },
+                    {
+                      "name": "reorder_quantity",
+                      "expression": "`reorder_quantity`"
+                    },
+                    {
+                      "name": "last_event_time",
+                      "expression": "`last_event_time`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "store_name",
+                    "displayName": "Store",
+                    "title": "Store",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100000,
+                    "alignContent": "left",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "product_name",
+                    "displayName": "Product",
+                    "title": "Product",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100001,
+                    "alignContent": "left",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "stock_status",
+                    "displayName": "Status",
+                    "title": "Status",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100002,
+                    "alignContent": "left",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "stock_on_hand",
+                    "displayName": "Stock",
+                    "title": "Stock",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100003,
+                    "alignContent": "right",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  },
+                  {
+                    "fieldName": "reorder_point",
+                    "displayName": "Reorder point",
+                    "title": "Reorder point",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100004,
+                    "alignContent": "right",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  },
+                  {
+                    "fieldName": "reorder_quantity",
+                    "displayName": "Order quantity",
+                    "title": "Order quantity",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100005,
+                    "alignContent": "right",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  },
+                  {
+                    "fieldName": "last_event_time",
+                    "displayName": "Last update",
+                    "title": "Last update",
+                    "type": "datetime",
+                    "displayAs": "datetime",
+                    "visible": true,
+                    "order": 100006,
+                    "alignContent": "left",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "dateTimeFormat": "YYYY-MM-DD HH:mm"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Inventory alerts"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 9,
+            "width": 4,
+            "height": 8
+          }
+        }
+      ]
+    }
+  ]
+}
