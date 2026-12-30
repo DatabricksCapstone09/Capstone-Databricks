@@ -1,4 +1,4 @@
-# Main job: setup -> MongoDB to Bronze -> pipeline. Later versions add tags, platinum views and dashboards.
+# Main job: setup -> MongoDB to Bronze -> pipeline -> tags -> platinum views. A later version adds the dashboards.
 
 resources:
   jobs:
@@ -42,6 +42,35 @@ resources:
             - task_key: load_mongo
           pipeline_task:
             pipeline_id: ${resources.pipelines.maven_market_etl.id}
+
+        - task_key: collect_metrics # also runs when the pipeline failed, to record the error
+          depends_on:
+            - task_key: run_pipeline
+          run_if: ALL_DONE
+          environment_key: default
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: collect_metrics
+            named_parameters: *parameters
+
+        - task_key: apply_tags
+          depends_on:
+            - task_key: run_pipeline
+          environment_key: default
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: apply_tags
+            named_parameters: *parameters
+
+        - task_key: publish_views
+          depends_on:
+            - task_key: apply_tags
+            - task_key: collect_metrics
+          environment_key: default
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: publish_views
+            named_parameters: *parameters
 
       environments:
         - environment_key: default
