@@ -57,7 +57,25 @@ If the output reports a different column type, run `DROP TABLE maven_market_dev.
 
 Expected: 96 store quarters, revenue 1,199,308.31, target 1,191,500, and 50 above, 13 near and 33 below target.
 
+## Parameters
+
+The same file runs in dev, test and prod. So no catalog, schema or user folder is fixed on the canvas. In the left pane, open Parameters and create four of them. The values are only used when you run the canvas yourself; the job sends its own.
+
+- `catalog`: maven_market_dev
+- `gold_schema`: <your name>_gold
+- `semantic_schema`: <your name>_semantic
+- `targets_file`: the path that the `store_targets` source shows now, starting with file:/Workspace
+
+Then hover over each field, click the curly brackets (Use a parameter) and enter the expression:
+
+- Source `sales`, Table: `:catalog || '.' || :gold_schema || '.agg_store_sales_monthly'`
+- Source `stores`, Table: `:catalog || '.' || :gold_schema || '.dim_store'`
+- Source `store_targets`, File path: `:targets_file`
+- Output, Catalog: `:catalog`. Output, Schema: `:semantic_schema`
+
+Click Run all and check the result again.
+
 ## Save the evidence
 
 1. Screenshots: the full canvas, the Genie Code prompt with its result, the output table.
-2. Export the file: menu with three dots, File, Export. Put `store_targets.designer.ipynb` into `src/designer/` and commit it with this version.
+2. Export the file: menu with three dots, File, Export. Save it as `src/designer/store_targets.designer.ipynb`, next to `store_targets.csv`, and commit it. The task `store_targets` of the main job runs it.

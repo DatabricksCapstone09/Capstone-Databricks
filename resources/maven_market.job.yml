@@ -1,4 +1,4 @@
-# Main job: setup -> MongoDB to Bronze -> pipeline -> tags -> platinum views -> dashboards
+# Main job: setup -> MongoDB to Bronze -> pipeline -> Lakeflow Designer -> tags -> platinum views -> dashboards
 
 resources:
   jobs:
@@ -53,9 +53,20 @@ resources:
             entry_point: collect_metrics
             named_parameters: *parameters
 
-        - task_key: apply_tags
+        - task_key: store_targets # the Lakeflow Designer workflow; the parameters replace the names used on the canvas
           depends_on:
             - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ../src/designer/store_targets.designer.ipynb
+            base_parameters:
+              catalog: ${var.catalog}
+              gold_schema: ${var.schema_prefix}gold
+              semantic_schema: ${var.schema_prefix}semantic
+              targets_file: file:${workspace.file_path}/src/designer/store_targets.csv
+
+        - task_key: apply_tags # after the Designer, because overwriting a table can remove its tags
+          depends_on:
+            - task_key: store_targets
           environment_key: default
           python_wheel_task:
             package_name: maven_market
