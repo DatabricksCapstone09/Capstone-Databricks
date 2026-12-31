@@ -1,0 +1,12 @@
+# The queries use table names only, the catalog and schema come from here.
+# embed_credentials: false means every viewer sees data under their own row filters and masks.
+
+resources:
+  dashboards:
+    regional_sales:
+      display_name: Maven Market - Regional Sales
+      file_path: ../src/dashboards/regional_sales.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema_prefix}semantic
+      embed_credentials: false
