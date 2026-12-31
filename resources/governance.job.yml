@@ -1,0 +1,30 @@
+# Governance job: governed tags, ABAC policies, grants and the cluster policy.
+# Run it by hand as a workspace admin, after the main job has created the tables and the groups exist.
+
+resources:
+  jobs:
+    maven_market_governance:
+      name: Maven Market - Governance
+
+      tags:
+        project: maven_market
+
+      tasks:
+        - task_key: apply_governance
+          environment_key: default
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: apply_governance
+            named_parameters:
+              project-path: ${workspace.file_path}
+              catalog: ${var.catalog}
+              schema-prefix: ${var.schema_prefix}
+              run-id: "{{job.run_id}}"
+              run-as: ${workspace.current_user.userName}
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              - ../dist/*.whl

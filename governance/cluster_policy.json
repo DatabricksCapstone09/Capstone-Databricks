@@ -1,0 +1,19 @@
+{
+  "cluster_type": {"type": "fixed", "value": "all-purpose"},
+  "num_workers": {"type": "range", "minValue": 0, "maxValue": 2, "defaultValue": 1, "isOptional": true},
+  "autoscale.min_workers": {"type": "range", "minValue": 1, "maxValue": 2, "isOptional": true},
+  "autoscale.max_workers": {"type": "range", "maxValue": 2, "isOptional": true},
+  "autotermination_minutes": {"type": "range", "minValue": 10, "maxValue": 30, "defaultValue": 20},
+  "node_type_id": {
+    "type": "allowlist",
+    "values": ["Standard_D4ds_v5", "Standard_D4s_v5", "Standard_DS3_v2", "Standard_D3_v2", "Standard_F4s_v2", "Standard_F8s_v2"],
+    "defaultValue": "Standard_D4ds_v5"
+  },
+  "driver_node_type_id": {
+    "type": "allowlist",
+    "values": ["Standard_D4ds_v5", "Standard_D4s_v5", "Standard_DS3_v2", "Standard_D3_v2", "Standard_F4s_v2", "Standard_F8s_v2"],
+    "defaultValue": "Standard_D4ds_v5",
+    "isOptional": true
+  },
+  "custom_tags.project": {"type": "fixed", "value": "maven_market"}
+}

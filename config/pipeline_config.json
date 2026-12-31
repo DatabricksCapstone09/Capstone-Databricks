@@ -1,0 +1,196 @@
+{
+  "schemas": {
+    "bronze": "bronze",
+    "silver": "silver",
+    "gold": "gold",
+    "semantic": "semantic",
+    "audit": "audit"
+  },
+  "tables": {
+    "bronze": {
+      "transactions": "transactions_raw",
+      "returns": "returns_raw",
+      "stores": "stores_raw",
+      "regions": "regions_raw",
+      "calendar": "calendar_raw",
+      "customers": "customers_raw",
+      "products": "products_raw",
+      "orders": "orders_raw",
+      "inventory_events": "inventory_events_raw"
+    },
+    "silver": {
+      "customers": "customers",
+      "products": "products",
+      "stores": "stores",
+      "regions": "regions",
+      "calendar": "calendar",
+      "sales": "sales",
+      "returns": "returns",
+      "inventory_events": "inventory_events",
+      "inventory_current": "inventory_current",
+      "quarantine": "kafka_quarantine"
+    },
+    "gold": {
+      "dim_date": "dim_date",
+      "dim_store": "dim_store",
+      "dim_customer": "dim_customer",
+      "dim_product": "dim_product",
+      "fact_sales": "fact_sales",
+      "fact_returns": "fact_returns",
+      "fact_inventory": "fact_inventory",
+      "agg_orders_per_minute": "agg_orders_per_minute",
+      "agg_store_sales_monthly": "agg_store_sales_monthly"
+    },
+    "semantic": {
+      "sales_metrics": "sales_metrics",
+      "returns_metrics": "returns_metrics",
+      "inventory_metrics": "inventory_metrics",
+      "orders_per_minute": "orders_per_minute",
+      "inventory_alerts": "inventory_alerts",
+      "store_target_performance": "store_target_performance"
+    },
+    "audit": {
+      "audit_logs": "audit_logs",
+      "pipeline_metrics": "pipeline_metrics",
+      "pipeline_event_log": "pipeline_event_log",
+      "user_region_mapping": "user_region_mapping",
+      "v_pipeline_runs": "v_pipeline_runs",
+      "v_dropped_records": "v_dropped_records",
+      "v_log_errors": "v_log_errors",
+      "v_job_stages": "v_job_stages"
+    }
+  },
+  "central_log_tables": ["audit_logs", "pipeline_metrics"],
+  "landing": {
+    "container": "landing-dev",
+    "file_format": "csv",
+    "file_glob": "*.csv",
+    "datasets": [
+      {"table": "transactions", "folder": "transactions", "source": "pos_csv"},
+      {"table": "returns", "folder": "returns", "source": "pos_csv"},
+      {"table": "stores", "folder": "stores", "source": "ops_csv"},
+      {"table": "regions", "folder": "region", "source": "ops_csv"},
+      {"table": "calendar", "folder": "calendar", "source": "ops_csv"}
+    ]
+  },
+  "mongo": {
+    "database": "maven_market",
+    "uri_secret_key": "mongodb-connection-string",
+    "timeout_ms": 20000,
+    "collections": [
+      {"collection": "customers", "table": "customers"},
+      {"collection": "products", "table": "products"}
+    ]
+  },
+  "kafka": {
+    "secret_keys": {
+      "bootstrap": "kafka-bootstrap-server",
+      "api_key": "kafka-api-key",
+      "api_secret": "kafka-api-secret"
+    },
+    "options": {
+      "kafka.security.protocol": "SASL_SSL",
+      "kafka.sasl.mechanism": "PLAIN",
+      "startingOffsets": "earliest",
+      "failOnDataLoss": "false"
+    },
+    "topics": {
+      "orders": {
+        "topic": "orders",
+        "table": "orders",
+        "schema": "order_id STRING, event_time STRING, transaction_date STRING, stock_date STRING, product_id INT, customer_id INT, store_id INT, quantity INT"
+      },
+      "inventory": {
+        "topic": "inventory",
+        "table": "inventory_events",
+        "schema": "event_id STRING, event_time STRING, order_id STRING, inventory_id STRING, store_id INT, product_id INT, event_type STRING, quantity_change INT, stock_after INT, reorder_point INT, max_stock INT, stock_status STRING"
+      }
+    }
+  },
+  "silver": {
+    "csv_date_format": "M/d/yyyy",
+    "channels": {"historical": "historical", "live": "live"},
+    "expectations": {
+      "sales_drop": {
+        "valid_quantity": "quantity IS NOT NULL AND quantity > 0",
+        "store_present": "store_id IS NOT NULL",
+        "product_present": "product_id IS NOT NULL",
+        "customer_present": "customer_id IS NOT NULL",
+        "date_present": "transaction_date IS NOT NULL"
+      },
+      "sales_warn": {
+        "price_found": "unit_price IS NOT NULL"
+      },
+      "returns_drop": {
+        "valid_quantity": "quantity IS NOT NULL AND quantity > 0",
+        "date_present": "return_date IS NOT NULL"
+      },
+      "inventory_events_drop": {
+        "inventory_id_present": "inventory_id IS NOT NULL",
+        "event_time_present": "event_time IS NOT NULL",
+        "stock_not_negative": "stock_after IS NOT NULL AND stock_after >= 0"
+      }
+    }
+  },
+  "gold": {
+    "dim_date": {"start": "1997-01-01", "end": "2030-12-31"},
+    "data_region_by_country": {
+      "USA": "NA",
+      "Canada": "NA",
+      "Mexico": "NA",
+      "UK": "EU",
+      "Germany": "EU",
+      "Japan": "APAC",
+      "Singapore": "APAC"
+    },
+    "cluster_by": {
+      "fact_sales": ["date_key", "store_id"],
+      "fact_returns": ["date_key", "store_id"],
+      "fact_inventory": ["store_id"]
+    }
+  },
+  "designer": {
+    "output_table": "store_target_performance",
+    "output_schema": "store_id INT, store_name STRING, store_type STRING, store_country STRING, data_region STRING, quarter STRING, revenue DECIMAL(14,2), sales_target DECIMAL(14,2), achievement_percent DOUBLE, target_status STRING, country_rank INT"
+  },
+  "governance": {
+    "all_users_group": "account users",
+    "admin_group": "Admin",
+    "compliance_group": "Data_Compliance",
+    "regional_group": "Regional_Managers",
+    "engineering_group": "MAVEN-Developers",
+    "all_regions_value": "ALL",
+    "governed_tags": {
+      "classification": ["PII", "Financial", "Public"],
+      "data_region": ["EU", "NA", "APAC"],
+      "rls_key": ["data_region"],
+      "owner_team": ["data_engineering"],
+      "data_sensitivity": ["high", "medium", "low"]
+    },
+    "required_gold_tags": ["owner_team", "data_sensitivity"],
+    "gold_table_tags": {
+      "default": {"owner_team": "data_engineering", "data_sensitivity": "medium"},
+      "dim_customer": {"owner_team": "data_engineering", "data_sensitivity": "high"},
+      "dim_date": {"owner_team": "data_engineering", "data_sensitivity": "low", "classification": "Public"},
+      "dim_store": {"owner_team": "data_engineering", "data_sensitivity": "low"}
+    },
+    "column_tags": [
+      {"layer": "bronze", "table": "customers", "tags": {"classification": "PII"},
+       "columns": ["first_name", "last_name", "customer_address", "customer_acct_num", "birthdate"]},
+      {"layer": "silver", "table": "customers", "tags": {"classification": "PII"},
+       "columns": ["first_name", "last_name", "customer_address", "customer_acct_num"]},
+      {"layer": "gold", "table": "dim_customer", "tags": {"classification": "PII"},
+       "columns": ["first_name", "last_name", "customer_address", "customer_acct_num", "birthdate"]},
+      {"layer": "gold", "table": "dim_product", "tags": {"classification": "Financial"}, "columns": ["product_cost"]},
+      {"layer": "gold", "table": "fact_sales", "tags": {"classification": "Financial"}, "columns": ["revenue", "cost", "profit"]},
+      {"layer": "gold", "table": "dim_store", "tags": {"rls_key": "data_region"}, "columns": ["data_region"]},
+      {"layer": "gold", "table": "dim_customer", "tags": {"rls_key": "data_region"}, "columns": ["data_region"]},
+      {"layer": "gold", "table": "fact_sales", "tags": {"rls_key": "data_region"}, "columns": ["data_region"]},
+      {"layer": "gold", "table": "fact_returns", "tags": {"rls_key": "data_region"}, "columns": ["data_region"]},
+      {"layer": "gold", "table": "fact_inventory", "tags": {"rls_key": "data_region"}, "columns": ["data_region"]},
+      {"layer": "gold", "table": "agg_store_sales_monthly", "tags": {"rls_key": "data_region"}, "columns": ["data_region"]},
+      {"layer": "semantic", "table": "store_target_performance", "tags": {"rls_key": "data_region"}, "columns": ["data_region"]}
+    ],
+    "cluster_policy_name": "maven_market_data_engineering"
+  }
+}

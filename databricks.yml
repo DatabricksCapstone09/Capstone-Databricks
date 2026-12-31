@@ -1,0 +1,67 @@
+# Declarative Automation Bundle for the Maven Market lakehouse.
+# Everything that differs between environments is a variable here. Everything else is in config/pipeline_config.json.
+bundle:
+  name: maven_market
+  uuid: c75af401-f1ab-47ab-a04b-0b60d93667be
+
+include:
+  - resources/*.yml
+
+artifacts:
+  python_artifact:
+    type: whl
+    build: uv build --wheel
+
+variables:
+  storage_account:
+    description: ADLS Gen2 account that holds the landing container
+    default: sgmavenmarket01
+  catalog:
+    description: Catalog that holds the bronze, silver, gold, semantic and audit schemas
+  schema_prefix:
+    description: Put before every schema name, so developers do not overwrite each other's tables
+    default: ""
+  secret_scope:
+    description: Key Vault-backed secret scope with the MongoDB and Kafka credentials
+    default: maven-kv
+  warehouse_id:
+    description: SQL warehouse for the dashboards, found by name
+    lookup:
+      warehouse: Serverless Starter Warehouse
+
+targets:
+  dev:
+    # Personal sandbox. Each developer gets their own schemas, for example <name>_bronze.
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-7405608232788824.4.azuredatabricks.net
+    variables:
+      catalog: maven_market_dev
+      schema_prefix: ${workspace.current_user.short_name}_
+
+  test:
+    # Shared testing area in its own catalog. Only GitHub Actions deploys it, from the dev branch.
+    workspace:
+      host: https://adb-7405608232788824.4.azuredatabricks.net
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    presets:
+      name_prefix: "[test] "
+      trigger_pause_status: PAUSED
+    variables:
+      catalog: maven_market_test
+    permissions:
+      - group_name: MAVEN-Developers
+        level: CAN_MANAGE
+
+  prod:
+    # Production. Only GitHub Actions deploys it, from the main branch.
+    mode: production
+    workspace:
+      host: https://adb-7405608232788824.4.azuredatabricks.net
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: maven_market_uc
+    permissions:
+      - group_name: MAVEN-Developers
+        level: CAN_MANAGE

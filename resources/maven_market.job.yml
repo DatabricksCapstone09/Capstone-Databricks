@@ -1,0 +1,119 @@
+# Main job: setup -> MongoDB to Bronze -> pipeline -> Lakeflow Designer -> tags -> platinum views -> dashboards
+
+resources:
+  jobs:
+    maven_market_job:
+      name: Maven Market - Daily Load
+      max_concurrent_runs: 1
+
+      schedule: # paused in dev and test
+        quartz_cron_expression: "0 30 1 * * ?"
+        timezone_id: Asia/Kolkata
+
+      tags:
+        project: maven_market
+
+      tasks:
+        - task_key: setup
+          environment_key: default
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: setup
+            named_parameters: &parameters
+              project-path: ${workspace.file_path}
+              catalog: ${var.catalog}
+              schema-prefix: ${var.schema_prefix}
+              run-id: "{{job.run_id}}"
+
+        - task_key: load_mongo
+          depends_on:
+            - task_key: setup
+          environment_key: default
+          max_retries: 1
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: load_mongo
+            named_parameters:
+              <<: *parameters
+              secret-scope: ${var.secret_scope}
+
+        - task_key: run_pipeline
+          depends_on:
+            - task_key: load_mongo
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.maven_market_etl.id}
+
+        - task_key: collect_metrics # also runs when the pipeline failed, to record the error
+          depends_on:
+            - task_key: run_pipeline
+          run_if: ALL_DONE
+          environment_key: default
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: collect_metrics
+            named_parameters: *parameters
+
+        - task_key: store_targets # the Lakeflow Designer workflow; the parameters replace the names used on the canvas
+          depends_on:
+            - task_key: run_pipeline
+          notebook_task:
+            notebook_path: ../src/designer/store_targets.designer.ipynb
+            base_parameters:
+              catalog: ${var.catalog}
+              gold_schema: ${var.schema_prefix}gold
+              semantic_schema: ${var.schema_prefix}semantic
+              targets_file: file:${workspace.file_path}/src/designer/store_targets.csv
+
+        - task_key: apply_tags # after the Designer, because overwriting a table can remove its tags
+          depends_on:
+            - task_key: store_targets
+          environment_key: default
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: apply_tags
+            named_parameters: *parameters
+
+        - task_key: publish_views
+          depends_on:
+            - task_key: apply_tags
+            - task_key: collect_metrics
+          environment_key: default
+          python_wheel_task:
+            package_name: maven_market
+            entry_point: publish_views
+            named_parameters: *parameters
+
+        - task_key: refresh_executive_overview
+          depends_on:
+            - task_key: publish_views
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.executive_overview.id}
+            warehouse_id: ${var.warehouse_id}
+
+        - task_key: refresh_realtime_ops
+          depends_on:
+            - task_key: publish_views
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.realtime_ops.id}
+            warehouse_id: ${var.warehouse_id}
+
+        - task_key: refresh_regional_sales
+          depends_on:
+            - task_key: publish_views
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.regional_sales.id}
+            warehouse_id: ${var.warehouse_id}
+
+        - task_key: refresh_platform_health
+          depends_on:
+            - task_key: publish_views
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.platform_health.id}
+            warehouse_id: ${var.warehouse_id}
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              - ../dist/*.whl

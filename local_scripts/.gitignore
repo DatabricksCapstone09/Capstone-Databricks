@@ -1,0 +1,5 @@
+.env
+Data/
+inventory.csv
+store_targets.csv
+__pycache__/

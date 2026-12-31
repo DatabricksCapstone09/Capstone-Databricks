@@ -1,0 +1,787 @@
+{
+  "datasets": [
+    {
+      "name": "68693c8c",
+      "displayName": "totals",
+      "queryLines": [
+        "SELECT\n",
+        "  MEASURE(total_revenue) AS total_revenue,\n",
+        "  MEASURE(total_profit) AS total_profit,\n",
+        "  MEASURE(profit_margin) AS profit_margin\n",
+        "FROM sales_metrics"
+      ]
+    },
+    {
+      "name": "41b73166",
+      "displayName": "growth",
+      "queryLines": [
+        "WITH store_year AS (\n",
+        "  SELECT sale_year, store_name, MEASURE(total_revenue) AS revenue\n",
+        "  FROM sales_metrics\n",
+        "  WHERE sales_channel = 'historical'\n",
+        "  GROUP BY sale_year, store_name\n",
+        "),\n",
+        "latest AS (\n",
+        "  SELECT max(sale_year) AS sale_year FROM store_year\n",
+        "),\n",
+        "stores AS (\n",
+        "  SELECT\n",
+        "    s.store_name,\n",
+        "    sum(s.revenue) FILTER (WHERE s.sale_year = l.sale_year) AS this_year,\n",
+        "    sum(s.revenue) FILTER (WHERE s.sale_year = l.sale_year - 1) AS last_year\n",
+        "  FROM store_year AS s\n",
+        "  CROSS JOIN latest AS l\n",
+        "  GROUP BY s.store_name\n",
+        ")\n",
+        "SELECT\n",
+        "  sum(this_year) / sum(last_year) - 1 AS yoy_growth,\n",
+        "  sum(this_year) FILTER (WHERE last_year IS NOT NULL) / sum(last_year) FILTER (WHERE this_year IS NOT NULL) - 1\n",
+        "    AS same_store_growth\n",
+        "FROM stores"
+      ]
+    },
+    {
+      "name": "32480c55",
+      "displayName": "yearly",
+      "queryLines": [
+        "WITH yearly AS (\n",
+        "  SELECT\n",
+        "    sale_year,\n",
+        "    MEASURE(total_revenue) AS revenue,\n",
+        "    MEASURE(total_profit) AS profit,\n",
+        "    MEASURE(profit_margin) AS profit_margin,\n",
+        "    MEASURE(active_stores) AS stores\n",
+        "  FROM sales_metrics\n",
+        "  GROUP BY sale_year\n",
+        ")\n",
+        "SELECT\n",
+        "  CAST(this.sale_year AS STRING) AS sale_year,\n",
+        "  this.revenue,\n",
+        "  this.profit,\n",
+        "  round(100 * this.profit_margin, 1) AS margin_percent,\n",
+        "  round(100 * (this.revenue / previous.revenue - 1), 1) AS yoy_percent,\n",
+        "  this.stores\n",
+        "FROM yearly AS this\n",
+        "LEFT JOIN yearly AS previous ON previous.sale_year = this.sale_year - 1\n",
+        "ORDER BY sale_year"
+      ]
+    },
+    {
+      "name": "04694387",
+      "displayName": "monthly",
+      "queryLines": [
+        "SELECT sale_month, MEASURE(total_revenue) AS revenue, MEASURE(total_profit) AS profit\n",
+        "FROM sales_metrics\n",
+        "WHERE sales_channel = 'historical'\n",
+        "GROUP BY sale_month\n",
+        "ORDER BY sale_month"
+      ]
+    },
+    {
+      "name": "bc537755",
+      "displayName": "countries",
+      "queryLines": [
+        "SELECT store_country, MEASURE(total_revenue) AS revenue\n",
+        "FROM sales_metrics\n",
+        "GROUP BY store_country\n",
+        "ORDER BY revenue DESC"
+      ]
+    },
+    {
+      "name": "732c55b5",
+      "displayName": "brands",
+      "queryLines": [
+        "SELECT product_brand, MEASURE(total_revenue) AS revenue\n",
+        "FROM sales_metrics\n",
+        "GROUP BY product_brand\n",
+        "ORDER BY revenue DESC\n",
+        "LIMIT 10"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "35ab1b72",
+      "displayName": "Executive Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "0b3f0ab7",
+            "textbox_spec": "# Executive Overview"
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "4d78ace4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "68693c8c",
+                  "fields": [
+                    {
+                      "name": "total_revenue",
+                      "expression": "`total_revenue`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_revenue",
+                  "displayName": "Total Revenue",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Revenue"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "fec7327b",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "68693c8c",
+                  "fields": [
+                    {
+                      "name": "total_profit",
+                      "expression": "`total_profit`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "total_profit",
+                  "displayName": "Total Profit",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total Profit"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 1,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "7d5719c4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "68693c8c",
+                  "fields": [
+                    {
+                      "name": "profit_margin",
+                      "expression": "`profit_margin`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "profit_margin",
+                  "displayName": "Profit Margin",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Profit Margin"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 1,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "e902409f",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "41b73166",
+                  "fields": [
+                    {
+                      "name": "yoy_growth",
+                      "expression": "`yoy_growth`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "yoy_growth",
+                  "displayName": "YoY Growth, 1998 vs 1997",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "YoY Growth, 1998 vs 1997"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 1,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "61740a5b",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "41b73166",
+                  "fields": [
+                    {
+                      "name": "same_store_growth",
+                      "expression": "`same_store_growth`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "same_store_growth",
+                  "displayName": "YoY Growth, same stores",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "YoY Growth, same stores"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "442216bc",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "04694387",
+                  "fields": [
+                    {
+                      "name": "sale_month",
+                      "expression": "`sale_month`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "sale_month",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Month"
+                },
+                "y": {
+                  "fieldName": "revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue (USD)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly revenue, 1997-1998"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "454fca98",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "bc537755",
+                  "fields": [
+                    {
+                      "name": "store_country",
+                      "expression": "`store_country`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "store_country",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  },
+                  "displayName": "Country"
+                },
+                "y": {
+                  "fieldName": "revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue (USD)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by country"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 2,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "414fdf18",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "732c55b5",
+                  "fields": [
+                    {
+                      "name": "product_brand",
+                      "expression": "`product_brand`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue (USD)",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "product_brand",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Brand"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 10 brands by revenue"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 3,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "ff1bc997",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "32480c55",
+                  "fields": [
+                    {
+                      "name": "sale_year",
+                      "expression": "`sale_year`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    },
+                    {
+                      "name": "profit",
+                      "expression": "`profit`"
+                    },
+                    {
+                      "name": "margin_percent",
+                      "expression": "`margin_percent`"
+                    },
+                    {
+                      "name": "yoy_percent",
+                      "expression": "`yoy_percent`"
+                    },
+                    {
+                      "name": "stores",
+                      "expression": "`stores`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "sale_year",
+                    "displayName": "Year",
+                    "title": "Year",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "order": 100000,
+                    "alignContent": "left",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false
+                  },
+                  {
+                    "fieldName": "revenue",
+                    "displayName": "Revenue (USD)",
+                    "title": "Revenue (USD)",
+                    "type": "decimal",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100001,
+                    "alignContent": "right",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "profit",
+                    "displayName": "Profit (USD)",
+                    "title": "Profit (USD)",
+                    "type": "decimal",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100002,
+                    "alignContent": "right",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "margin_percent",
+                    "displayName": "Margin %",
+                    "title": "Margin %",
+                    "type": "decimal",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100003,
+                    "alignContent": "right",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.0"
+                  },
+                  {
+                    "fieldName": "yoy_percent",
+                    "displayName": "YoY growth %",
+                    "title": "YoY growth %",
+                    "type": "decimal",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100004,
+                    "alignContent": "right",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0.0"
+                  },
+                  {
+                    "fieldName": "stores",
+                    "displayName": "Stores",
+                    "title": "Stores",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "visible": true,
+                    "order": 100005,
+                    "alignContent": "right",
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "highlightLinks": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "imageUrlTemplate": "{{ @ }}",
+                    "imageTitleTemplate": "{{ @ }}",
+                    "imageWidth": "",
+                    "imageHeight": "",
+                    "linkUrlTemplate": "{{ @ }}",
+                    "linkTextTemplate": "{{ @ }}",
+                    "linkTitleTemplate": "{{ @ }}",
+                    "linkOpenInNewTab": true,
+                    "useMonospaceFont": false,
+                    "preserveWhitespace": false,
+                    "numberFormat": "0"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Results by year"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 9,
+            "width": 3,
+            "height": 7
+          }
+        }
+      ]
+    }
+  ]
+}

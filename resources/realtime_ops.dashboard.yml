@@ -1,0 +1,12 @@
+# The queries use table names only, the catalog and schema come from here.
+# embed_credentials: false means every viewer sees data under their own row filters and masks.
+
+resources:
+  dashboards:
+    realtime_ops:
+      display_name: Maven Market - Real-Time Ops
+      file_path: ../src/dashboards/realtime_ops.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${var.schema_prefix}semantic
+      embed_credentials: false

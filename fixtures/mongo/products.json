@@ -1,0 +1,90 @@
+[
+ {
+  "product_id": 416,
+  "product_brand": "Big Time",
+  "product_name": "Big Time Frozen Cauliflower",
+  "product_sku": "27328963875",
+  "product_retail_price": 3.32,
+  "product_cost": 1.33,
+  "product_weight": 7.2,
+  "recyclable": 1,
+  "low_fat": null
+ },
+ {
+  "product_id": 750,
+  "product_brand": "Consolidated",
+  "product_name": "Consolidated Multi-Symptom Cold Remedy",
+  "product_sku": "31193812489",
+  "product_retail_price": 1.95,
+  "product_cost": 0.66,
+  "product_weight": 15.5,
+  "recyclable": null,
+  "low_fat": null
+ },
+ {
+  "product_id": 919,
+  "product_brand": "BBB Best",
+  "product_name": "BBB Best Corn Oil",
+  "product_sku": "66181072592",
+  "product_retail_price": 1.54,
+  "product_cost": 0.72,
+  "product_weight": 15.5,
+  "recyclable": 1,
+  "low_fat": 1
+ },
+ {
+  "product_id": 999,
+  "product_brand": "Even Better",
+  "product_name": "Even Better Strawberry Yogurt",
+  "product_sku": "45356659293",
+  "product_retail_price": 2.71,
+  "product_cost": 1.14,
+  "product_weight": 17.1,
+  "recyclable": 1,
+  "low_fat": 1
+ },
+ {
+  "product_id": 1282,
+  "product_brand": "Pleasant",
+  "product_name": "Pleasant Fancy Canned Anchovies",
+  "product_sku": "54349601864",
+  "product_retail_price": 3.44,
+  "product_cost": 1.14,
+  "product_weight": 9.42,
+  "recyclable": 1,
+  "low_fat": 1
+ },
+ {
+  "product_id": 1362,
+  "product_brand": "Hilltop",
+  "product_name": "Hilltop Silky Smooth Hair Conditioner",
+  "product_sku": "87351329922",
+  "product_retail_price": 1.49,
+  "product_cost": 0.46,
+  "product_weight": 13.1,
+  "recyclable": null,
+  "low_fat": null
+ },
+ {
+  "product_id": 1369,
+  "product_brand": "Hilltop",
+  "product_name": "Hilltop Angled Toothbrush",
+  "product_sku": "99251229166",
+  "product_retail_price": 3.38,
+  "product_cost": 1.08,
+  "product_weight": 13.7,
+  "recyclable": 1,
+  "low_fat": null
+ },
+ {
+  "product_id": 1454,
+  "product_brand": "Hermanos",
+  "product_name": "Hermanos Mixed Nuts",
+  "product_sku": "54672282338",
+  "product_retail_price": 3.39,
+  "product_cost": 1.15,
+  "product_weight": 17.4,
+  "recyclable": 1,
+  "low_fat": 1
+ }
+]

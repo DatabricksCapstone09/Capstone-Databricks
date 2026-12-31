@@ -1,0 +1,38 @@
+[project]
+name = "maven_market"
+version = "0.0.1"
+authors = [{ name = "Maven Market Data Engineering Team" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pymongo>=4.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "flake8",
+    "pyspark>=4.0",
+    "databricks-sdk",
+    "pandas<3",
+    "pyyaml",
+    "python-dotenv",
+]
+
+[project.scripts]
+setup = "maven_market.jobs.setup:main"
+load_mongo = "maven_market.jobs.load_mongo:main"
+collect_metrics = "maven_market.jobs.collect_metrics:main"
+apply_tags = "maven_market.jobs.apply_tags:main"
+publish_views = "maven_market.jobs.publish_views:main"
+apply_governance = "maven_market.jobs.apply_governance:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/maven_market"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests", "local_scripts"]
+testpaths = ["tests"]
