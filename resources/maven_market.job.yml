@@ -1,4 +1,4 @@
-# Main job: setup -> MongoDB to Bronze -> pipeline -> tags -> platinum views. A later version adds the dashboards.
+# Main job: setup -> MongoDB to Bronze -> pipeline -> tags -> platinum views -> dashboards
 
 resources:
   jobs:
@@ -71,6 +71,34 @@ resources:
             package_name: maven_market
             entry_point: publish_views
             named_parameters: *parameters
+
+        - task_key: refresh_executive_overview
+          depends_on:
+            - task_key: publish_views
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.executive_overview.id}
+            warehouse_id: ${var.warehouse_id}
+
+        - task_key: refresh_realtime_ops
+          depends_on:
+            - task_key: publish_views
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.realtime_ops.id}
+            warehouse_id: ${var.warehouse_id}
+
+        - task_key: refresh_regional_sales
+          depends_on:
+            - task_key: publish_views
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.regional_sales.id}
+            warehouse_id: ${var.warehouse_id}
+
+        - task_key: refresh_platform_health
+          depends_on:
+            - task_key: publish_views
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.platform_health.id}
+            warehouse_id: ${var.warehouse_id}
 
       environments:
         - environment_key: default
