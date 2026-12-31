@@ -1,4 +1,6 @@
-# Every pull request and every push to dev or main: lint and test.
+# Pull request: lint and test.
+# Merge to dev: also deploy to the shared test environment.
+# Merge to main: also deploy to prod.
 name: CI/CD
 
 on:
@@ -28,3 +30,43 @@ jobs:
         run: uv run flake8
       - name: Test (pytest)
         run: uv run pytest -v
+
+  deploy-test:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    concurrency: deploy-test
+    env:
+      DATABRICKS_HOST: https://adb-7405608232788824.4.azuredatabricks.net
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: databricks/setup-cli@main
+      - name: Validate
+        run: databricks bundle validate -t test
+      - name: Deploy
+        run: databricks bundle deploy -t test
+
+  deploy-prod:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-prod
+    env:
+      DATABRICKS_HOST: https://adb-7405608232788824.4.azuredatabricks.net
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: databricks/setup-cli@main
+      - name: Validate
+        run: databricks bundle validate -t prod
+      - name: Deploy
+        run: databricks bundle deploy -t prod
